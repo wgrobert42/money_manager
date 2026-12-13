@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mis sobres</title>
+<meta name="claude:search" content="Una app de presupuesto por sobres: cada vez que cobras, repartes el dinero en sobres virtuales (comida, renta, transporte…) y arriba ves en grande cuánto tienes disponible para gastar. Registras gastos desde cada sobre, mueves dinero entre sobres y ves el historial. Fondo azul marino con sobres de colores, estilo método de sobres o envelope budgeting.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1433;--panel:#131f4a;--line:#253468;--ink:#f4f6ff;--mute:#a9b3dc;--blue:#3b4fd8;--teal:#4fc1c6;--yel:#f7e463;--red:#e8452c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Red Hat Display",system-ui,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header{padding:18px 0 0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{font-size:20px;margin:0;font-weight:800}
+.sync{font-size:13px;color:var(--mute)}
+.hero{margin:18px 0 0;padding:28px 0 30px;border-bottom:1px solid var(--line)}
+.hero .lbl{font-size:17px;color:var(--mute);margin:0}
+.big{font-size:clamp(48px,11vw,104px);line-height:1;font-weight:800;margin:6px 0 10px;letter-spacing:-.02em;font-family:"Red Hat Display",sans-serif}
+.big.neg{color:var(--red)}
+.sub{display:flex;gap:10px 28px;flex-wrap:wrap;color:var(--mute);font-size:15px}
+.sub b{color:var(--ink);font-weight:700}
+.sub .warn b{color:var(--yel)}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--panel);margin:18px 0 0}
+.bar i{display:block;height:100%}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 0}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--mute)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+button.pri{background:var(--yel);color:#0b1433;border-color:var(--yel)}
+button.red{background:var(--red);border-color:var(--red);color:#fff}
+button.ghost{background:none}
+button:disabled{opacity:.45;cursor:not-allowed}
+h2{font-size:28px;line-height:1.05;margin:34px 0 14px;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
+.env{position:relative;background:var(--panel);border-radius:14px;padding:18px 18px 16px;overflow:hidden;border:1px solid var(--line)}
+.env::before{content:"";position:absolute;inset:0 0 auto 0;height:42px;background:var(--c);clip-path:polygon(0 0,100% 0,50% 100%);opacity:.95}
+.env h3{position:relative;margin:34px 0 2px;font-size:19px;font-weight:800;overflow-wrap:anywhere}
+.env .num{font-size:34px;font-weight:800;line-height:1.1}
+.env .num.neg{color:var(--red)}
+.env .meta{font-size:13px;color:var(--mute)}
+.env .row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.env .row button{min-height:40px;padding:0 12px;font-size:14px;flex:1}
+.env .edit{position:absolute;top:6px;right:6px;min-height:36px;padding:0 10px;background:rgba(11,20,51,.55);border:0;font-size:13px}
+.empty{color:var(--mute);background:var(--panel);border:1px dashed var(--line);border-radius:14px;padding:22px}
+.hist{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.hist li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.hist .what{font-weight:500;overflow-wrap:anywhere}
+.hist .when{font-size:13px;color:var(--mute)}
+.hist .amt{font-family:"Red Hat Display";font-weight:800;white-space:nowrap}
+.amt.in{color:var(--teal)}.amt.out{color:var(--red)}
+.hist button{min-height:36px;padding:0 10px;font-size:13px}
+footer{color:var(--mute);font-size:13px;padding:30px 0 40px}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:0;width:min(560px,calc(100% - 24px));max-height:calc(100% - 24px)}
+dialog::backdrop{background:rgba(3,6,20,.7)}
+dialog form{padding:22px}
+dialog h3{font-family:"Red Hat Display";font-size:24px;margin:0 0 14px;font-weight:800}
+label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
+input,select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input[type=color]{padding:4px;width:64px}
+.dact{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:20px}
+.dact .sp{flex:1}
+.alloc{display:grid;gap:8px;margin-top:10px}
+.alloc div{display:grid;grid-template-columns:14px minmax(0,1fr) 130px;gap:10px;align-items:center}
+.alloc i{width:14px;height:14px;border-radius:4px;background:var(--c)}
+.alloc span{overflow-wrap:anywhere}
+.left{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--bg);display:flex;justify-content:space-between;gap:10px;font-weight:700}
+.left.bad{color:var(--red)}.left.ok{color:var(--teal)}
+.msg{color:var(--yel);font-size:14px;min-height:1.4em;margin:8px 0 0}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+@media(prefers-reduced-motion:no-preference){.env{transition:transform .15s}.env:hover{transform:translateY(-2px)}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="top"><h1>Mis sobres</h1><span class="sync" id="sync">Cargando…</span></div>
+  <section class="hero" aria-live="polite">
+    <p class="lbl">Disponible para gastar</p>
+    <div class="big" id="total">—</div>
+    <div class="sub" id="sub"></div>
+    <div class="bar" id="bar" aria-hidden="true"></div>
+    <div class="acts">
+      <button class="pri" id="bPay">Cobré — repartir</button>
+      <button id="bSpend">Registrar gasto</button>
+      <button id="bMove">Mover entre sobres</button>
+      <button class="ghost" id="bNew">+ Nuevo sobre</button>
+    </div>
+  </section>
+</header>
+<main class="wrap">
+  <h2>Sobres</h2>
+  <div class="grid" id="envs"></div>
+  <h2>Movimientos</h2>
+  <ul class="hist" id="hist"></ul>
+</main>
+<footer class="wrap">Toca “Deshacer” dos veces para borrar un movimiento; el saldo de los sobres se recalcula solo.</footer>
+
+<dialog id="dEnv"><form method="dialog" id="fEnv">
+  <h3 id="envTitle">Nuevo sobre</h3>
+  <label for="eName">Nombre</label><input id="eName" required maxlength="40" placeholder="Comida">
+  <label for="eAmt">Monto sugerido cada vez que cobras (opcional)</label><input id="eAmt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0">
+  <label for="eCol">Color</label><input id="eCol" type="color" value="#4fc1c6">
+  <div class="dact"><button type="button" class="red" id="eDel">Borrar</button><span class="sp"></span><button type="button" class="ghost" data-close>Cancelar</button><button class="pri">Guardar</button></div>
+</form></dialog>
+
+<dialog id="dPay"><form method="dialog" id="fPay">
+  <h3>Cobré</h3>
+  <label for="pAmt">¿Cuánto cobraste?</label><input id="pAmt" type="number" inputmode="decimal" min="0" step="0.01" required>
+  <label for="pNote">Nota</label><input id="pNote" maxlength="60" placeholder="Quincena">
+  <div class="dact" style="justify-content:flex-start;margin-top:14px"><button type="button" id="pSug">Usar montos sugeridos</button><button type="button" id="pClr" class="ghost">Limpiar</button></div>
+  <div class="alloc" id="pAlloc"></div>
+  <div class="left" id="pLeft"></div>
+  <p class="note">Lo que no repartas queda como “sin repartir” y puedes pasarlo a un sobre después.</p>
+  <div class="dact"><button type="button" class="ghost" data-close>Cancelar</button><button class="pri" id="pOk">Guardar reparto</button></div>
+</form></dialog>
+
+<dialog id="dSpend"><form method="dialog" id="fSpend">
+  <h3>Registrar gasto</h3>
+  <label for="sEnv">¿De qué sobre?</label><select id="sEnv"></select>
+  <label for="sAmt">Monto</label><input id="sAmt" type="number" inputmode="decimal" min="0.01" step="0.01" required>
+  <label for="sNote">¿En qué?</label><input id="sNote" maxlength="60" placeholder="Supermercado">
+  <p class="msg" id="sMsg"></p>
+  <div class="dact"><button type="button" class="ghost" data-close>Cancelar</button><button class="pri" id="sOk">Guardar gasto</button></div>
+</form></dialog>
+
+<dialog id="dMove"><form method="dialog" id="fMove">
+  <h3>Mover dinero</h3>
+  <label for="mFrom">Desde</label><select id="mFrom"></select>
+  <label for="mTo">Hacia</label><select id="mTo"></select>
+  <label for="mAmt">Monto</label><input id="mAmt" type="number" inputmode="decimal" min="0.01" step="0.01" required>
+  <p class="msg" id="mMsg"></p>
+  <div class="dact"><button type="button" class="ghost" data-close>Cancelar</button><button class="pri" id="mOk">Mover</button></div>
+</form></dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>new Intl.NumberFormat('es-419',{style:'currency',currency:'USD',currencyDisplay:'narrowSymbol',minimumFractionDigits:2,maximumFractionDigits:2}).format(n||0);
+const r2=n=>Math.round((+n||0)*100)/100;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const PAL=['#4fc1c6','#f7e463','#e8452c','#3b4fd8','#8fd36b','#ff8fb1','#b28cff','#ff9f43'];
+const UN='_';
+
+let envs={},moves={},backend=null;
+
+/* ---------- storage: claude db (per person, private) with localStorage fallback ---------- */
+const LS='sobres-v1';
+const lsLoad=()=>{try{const d=JSON.parse(localStorage.getItem(LS)||'{}');envs=d.envs||{};moves=d.moves||{}}catch(e){}};
+const lsSave=()=>{try{localStorage.setItem(LS,JSON.stringify({envs,moves}))}catch(e){}};
+const store={
+  put(kind,obj){(kind==='env'?envs:moves)[obj.id]=obj;render();
+    if(backend)backend.collection(backend.base+(kind==='env'?'':'/lists/moves')).doc(obj.id).set(obj).catch(err);else lsSave()},
+  del(kind,id){delete (kind==='env'?envs:moves)[id];render();
+    if(backend)backend.collection(backend.base+(kind==='env'?'':'/lists/moves')).doc(id).delete().catch(err);else lsSave()}
+};
+function err(e){$('#sync').textContent='No se pudo guardar: '+(e&&e.message||e)}
+
+/* ---------- derived balances ---------- */
+function balances(){
+  const b={[UN]:0};for(const id in envs)b[id]=0;
+  for(const m of Object.values(moves)){
+    if(m.type==='income'){let used=0;for(const k in m.alloc||{}){if(k in b){b[k]+=m.alloc[k];used+=m.alloc[k]}}b[UN]+=m.amount-used}
+    else if(m.type==='spend'){if(m.env in b)b[m.env]-=m.amount;else b[UN]-=m.amount}
+    else if(m.type==='move'){const f=m.from in b?m.from:UN,t=m.to in b?m.to:UN;b[f]-=m.amount;b[t]+=m.amount}
+  }
+  for(const k in b)b[k]=r2(b[k]);return b;
+}
+const envList=()=>Object.values(envs).sort((a,b)=>(a.order||0)-(b.order||0)||a.name.localeCompare(b.name));
+const nameOf=id=>id===UN?'Sin repartir':(envs[id]?.name||'Sobre borrado');
+
+/* ---------- render ---------- */
+function render(){
+  const b=balances(),list=envList();
+  const inEnvs=r2(list.reduce((s,e)=>s+b[e.id],0)),total=r2(inEnvs+b[UN]);
+  const T=$('#total');T.textContent=fmt(inEnvs);T.classList.toggle('neg',inEnvs<0);
+  const spentMonth=Object.values(moves).filter(m=>m.type==='spend'&&new Date(m.t).getMonth()===new Date().getMonth()&&new Date(m.t).getFullYear()===new Date().getFullYear()).reduce((s,m)=>s+m.amount,0);
+  $('#sub').innerHTML=`<span>En ${list.length} sobre${list.length===1?'':'s'}</span>`+
+    (b[UN]!==0?`<span class="warn">Sin repartir: <b>${esc(fmt(b[UN]))}</b></span>`:'')+
+    `<span>Gastado este mes: <b>${esc(fmt(spentMonth))}</b></span>`+
+    (b[UN]!==0?`<span>Total con lo sin repartir: <b>${esc(fmt(total))}</b></span>`:'');
+  const pos=list.filter(e=>b[e.id]>0),sum=pos.reduce((s,e)=>s+b[e.id],0);
+  $('#bar').innerHTML=sum>0?pos.map(e=>`<i style="width:${b[e.id]/sum*100}%;background:${esc(e.color)}" title="${esc(e.name)}"></i>`).join(''):'';
+  $('#envs').innerHTML=list.length?list.map(e=>`<article class="env" style="--c:${esc(e.color)}">
+      <button class="edit" data-edit="${esc(e.id)}" aria-label="Editar ${esc(e.name)}">Editar</button>
+      <h3>${esc(e.name)}</h3>
+      <div class="num${b[e.id]<0?' neg':''}">${esc(fmt(b[e.id]))}</div>
+      <div class="meta">${e.amount?'Sugerido al cobrar: '+esc(fmt(e.amount)):'Sin monto sugerido'}</div>
+      <div class="row"><button data-spend="${esc(e.id)}">Gastar</button><button data-addto="${esc(e.id)}">Pasar dinero</button></div>
+    </article>`).join(''):`<div class="empty">Aún no tienes sobres. Crea uno con “+ Nuevo sobre” (por ejemplo Comida, Renta, Transporte, Ahorro) y luego usa “Cobré — repartir”.</div>`;
+  const ms=Object.values(moves).sort((a,b)=>b.t-a.t).slice(0,60);
+  $('#hist').innerHTML=ms.length?ms.map(m=>{
+    let what,amt,cls;
+    if(m.type==='income'){what='Cobro'+(m.note?' · '+m.note:'');amt='+'+fmt(m.amount);cls='in'}
+    else if(m.type==='spend'){what=(m.note||'Gasto')+' · '+nameOf(m.env);amt='−'+fmt(m.amount);cls='out'}
+    else{what=nameOf(m.from)+' → '+nameOf(m.to);amt=fmt(m.amount);cls=''}
+    return `<li><div><div class="what">${esc(what)}</div><div class="when">${esc(new Date(m.t).toLocaleString('es',{dateStyle:'medium',timeStyle:'short'}))}</div></div><span class="amt ${cls}">${esc(amt)}</span><button class="ghost" data-undo="${esc(m.id)}" aria-label="Deshacer">Deshacer</button></li>`}).join('')
+    :`<li><span class="when">Todavía no hay movimientos.</span></li>`;
+}
+
+/* ---------- dialogs ---------- */
+document.addEventListener('click',e=>{const c=e.target.closest('[data-close]');if(c)c.closest('dialog').close()});
+const opts=(incUn,b)=>(incUn&&(b[UN]!==0)?[[UN,'Sin repartir']]:[]).concat(envList().map(e=>[e.id,e.name])).map(([id,n])=>`<option value="${esc(id)}">${esc(n)} — ${esc(fmt(b[id]))}</option>`).join('');
+
+let editing=null;
+function openEnv(id){editing=id||null;const e=envs[id]||{};
+  $('#envTitle').textContent=id?'Editar sobre':'Nuevo sobre';
+  $('#eName').value=e.name||'';$('#eAmt').value=e.amount||'';
+  $('#eCol').value=e.color||PAL[Object.keys(envs).length%PAL.length];
+  $('#eDel').hidden=!id;$('#dEnv').showModal();$('#eName').focus()}
+$('#fEnv').addEventListener('submit',ev=>{ev.preventDefault();
+  const name=$('#eName').value.trim();if(!name)return;
+  const old=envs[editing]||{id:uid(),order:Object.keys(envs).length};
+  store.put('env',{...old,name,amount:r2($('#eAmt').value),color:$('#eCol').value});$('#dEnv').close()});
+$('#eDel').addEventListener('click',()=>{const b=balances();
+  const ok=b[editing]===0||$('#eDel').dataset.sure===editing;
+  if(!ok){$('#eDel').dataset.sure=editing;$('#eDel').textContent='Tiene '+fmt(b[editing])+'. ¿Borrar igual? (pasa a sin repartir)';return}
+  const id=editing;if(b[id]!==0)store.put('move',{id:uid(),t:Date.now(),type:'move',from:id,to:UN,amount:b[id]});
+  store.del('env',id);$('#eDel').dataset.sure='';$('#eDel').textContent='Borrar';$('#dEnv').close()});
+$('#dEnv').addEventListener('close',()=>{$('#eDel').dataset.sure='';$('#eDel').textContent='Borrar'});
+
+function payRows(fill){
+  $('#pAlloc').innerHTML=envList().map(e=>`<div style="--c:${esc(e.color)}"><i></i><span>${esc(e.name)}</span><input type="number" inputmode="decimal" min="0" step="0.01" data-a="${esc(e.id)}" aria-label="Monto para ${esc(e.name)}" value="${fill&&e.amount?e.amount:''}"></div>`).join('')||'<p class="note">Primero crea algún sobre.</p>';
+  payLeft()}
+function payLeft(){const tot=r2($('#pAmt').value);let used=0;
+  document.querySelectorAll('[data-a]').forEach(i=>used+=+i.value||0);used=r2(used);const left=r2(tot-used),L=$('#pLeft');
+  L.className='left '+(left<0?'bad':left===0&&tot>0?'ok':'');
+  L.innerHTML=left<0?`<span>Te pasaste por</span><span>${esc(fmt(-left))}</span>`:`<span>Falta repartir</span><span>${esc(fmt(left))}</span>`;
+  $('#pOk').disabled=!(tot>0)||left<0}
+$('#bPay').addEventListener('click',()=>{$('#pAmt').value='';$('#pNote').value='';payRows(true);$('#dPay').showModal();$('#pAmt').focus()});
+$('#pSug').addEventListener('click',()=>payRows(true));
+$('#pClr').addEventListener('click',()=>payRows(false));
+$('#fPay').addEventListener('input',payLeft);
+$('#fPay').addEventListener('submit',ev=>{ev.preventDefault();payLeft();if($('#pOk').disabled)return;
+  const alloc={};document.querySelectorAll('[data-a]').forEach(i=>{const v=r2(i.value);if(v>0)alloc[i.dataset.a]=v});
+  store.put('move',{id:uid(),t:Date.now(),type:'income',amount:r2($('#pAmt').value),alloc,note:$('#pNote').value.trim()});$('#dPay').close()});
+
+function openSpend(id){const b=balances();$('#sEnv').innerHTML=opts(true,b);if(id)$('#sEnv').value=id;
+  $('#sAmt').value='';$('#sNote').value='';spendCheck();$('#dSpend').showModal();$('#sAmt').focus()}
+function spendCheck(){const b=balances(),id=$('#sEnv').value,a=r2($('#sAmt').value),have=b[id]??0;
+  const over=a>have;$('#sMsg').textContent=!id?'Crea un sobre primero.':over?`Este sobre solo tiene ${fmt(have)}. No te alcanza: mueve dinero de otro sobre primero.`:a>0?`Quedarán ${fmt(r2(have-a))} en este sobre.`:'';
+  $('#sOk').disabled=!id||!(a>0)||over}
+$('#fSpend').addEventListener('input',spendCheck);
+$('#fSpend').addEventListener('submit',ev=>{ev.preventDefault();spendCheck();if($('#sOk').disabled)return;
+  store.put('move',{id:uid(),t:Date.now(),type:'spend',env:$('#sEnv').value,amount:r2($('#sAmt').value),note:$('#sNote').value.trim()});$('#dSpend').close()});
+
+function openMove(to){const b=balances();$('#mFrom').innerHTML=opts(true,b);$('#mTo').innerHTML=opts(true,b);
+  if(to){$('#mTo').value=to;const f=[UN,...envList().map(e=>e.id)].find(k=>k!==to&&b[k]>0);if(f)$('#mFrom').value=f}
+  else if(b[UN]>0)$('#mFrom').value=UN;
+  if($('#mFrom').value===$('#mTo').value&&$('#mTo').options.length>1)$('#mTo').selectedIndex=($('#mFrom').selectedIndex+1)%$('#mTo').options.length;
+  $('#mAmt').value='';moveCheck();$('#dMove').showModal();$('#mAmt').focus()}
+function moveCheck(){const b=balances(),f=$('#mFrom').value,t=$('#mTo').value,a=r2($('#mAmt').value),have=b[f]??0;
+  $('#mMsg').textContent=f===t?'Elige dos sobres distintos.':a>have?`“${nameOf(f)}” solo tiene ${fmt(have)}.`:'';
+  $('#mOk').disabled=!f||!t||f===t||!(a>0)||a>have}
+$('#fMove').addEventListener('input',moveCheck);
+$('#fMove').addEventListener('submit',ev=>{ev.preventDefault();moveCheck();if($('#mOk').disabled)return;
+  store.put('move',{id:uid(),t:Date.now(),type:'move',from:$('#mFrom').value,to:$('#mTo').value,amount:r2($('#mAmt').value)});$('#dMove').close()});
+
+$('#bNew').addEventListener('click',()=>openEnv());
+$('#bSpend').addEventListener('click',()=>openSpend());
+$('#bMove').addEventListener('click',()=>openMove());
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.edit)openEnv(t.dataset.edit);
+  else if(t.dataset.spend)openSpend(t.dataset.spend);
+  else if(t.dataset.addto)openMove(t.dataset.addto);
+  else if(t.dataset.undo){if(t.dataset.sure){store.del('move',t.dataset.undo)}else{t.dataset.sure='1';t.textContent='¿Seguro?';setTimeout(()=>{if(t.isConnected){t.dataset.sure='';t.textContent='Deshacer'}},3000)}}
+});
+
+/* ---------- start ---------- */
+lsLoad();render();$('#sync').textContent='Guardado en este navegador';
+(async()=>{
+  try{
+    if(!window.claude)return;
+    const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+    if(!db||!user)return;
+    const id=await user.id();if(!id)return;
+    const base='data/users/'+id;
+    let got=0;const timer=setTimeout(()=>{if(got<2)$('#sync').textContent='Sin conexión: usando copia local'},10000);
+    const sub=(path,target)=>db.collection(path).onSnapshot(s=>{
+      if(s.metadata&&s.metadata.fromCache&&!s.docs.length)return;
+      const o={};s.docs.forEach(d=>{const v=d.data();o[v.id||d.id]={...v,id:v.id||d.id}});
+      if(target==='env')envs=o;else moves=o;
+      if(++got>=2){clearTimeout(timer);$('#sync').textContent='Guardado en tu cuenta'}
+      backend={collection:p=>db.collection(p),base};lsSave();render()
+    },e=>{clearTimeout(timer);$('#sync').textContent='Sin conexión: usando copia local'});
+    sub(base,'env');sub(base+'/lists/moves','moves');
+  }catch(e){}
+})();
+}
+</script>
+</body>
+</html>
